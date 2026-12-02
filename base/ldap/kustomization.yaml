@@ -1,0 +1,38 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ldap
+
+labels:
+  - pairs:
+      component: ldap
+    includeSelectors: true
+
+resources:
+  - namespace.yaml
+  - statefulset.yaml
+  - service.yaml
+  - credentials.yaml
+  - serviceAccount.yaml
+  - tls
+
+configMapGenerator:
+  - name: ldap-init-script
+    options:
+      disableNameSuffixHash: true
+    files:
+      - files/init.sh
+  - name: ldap-init-data
+    options:
+      disableNameSuffixHash: true
+    files:
+      - files/ldif/00config.ldif
+      - files/ldif/00backend.ldif
+      - files/ldif/00memberof.ldif
+
+images:
+  # name: ldap
+  # newName: registry.redhat.io/ldap/ldap-container-rhel10
+  # newTag: "13.2"
+  - name: ldap
+    newName: docker.io/389ds/dirsrv
+    newTag: "3.1"

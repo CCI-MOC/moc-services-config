@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ldap
+
+resources:
+  - ../../../base/ldap/
+
+# Publish the LDAP ports on fixed NodePorts. cluster.yaml maps these node ports
+# to the host.
+patches:
+  - patch: |-
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: ldap
+      spec:
+        type: NodePort
+        ports:
+          - name: ldaps
+            port: 3636
+            nodePort: 30636

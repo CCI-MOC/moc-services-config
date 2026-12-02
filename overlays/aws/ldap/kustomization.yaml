@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ldap
+
+resources:
+  - ../../../base/ldap/
+
+patches:
+  - patch: |
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: ldap
+        namespace: ldap
+        annotations:
+          service.beta.kubernetes.io/aws-load-balancer-type: nlb
+          service.beta.kubernetes.io/aws-load-balancer-scheme: internal
+      spec:
+        type: LoadBalancer

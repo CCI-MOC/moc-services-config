@@ -1,0 +1,10 @@
+# passwordTrackUpdateTime records password change times (pwdUpdateTime) on user
+# entries, so Keycloak can show when a password was last changed.
+
+dn: cn=config
+changetype: modify
+replace: passwordTrackUpdateTime
+passwordTrackUpdateTime: on
+-
+replace: nsslapd-require-secure-binds
+nsslapd-require-secure-binds: on

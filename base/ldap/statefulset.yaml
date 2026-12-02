@@ -1,0 +1,131 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ldap
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+    # Restart ldap when cert-manager renews its server certificate. ldap
+    # reads its certificate only at startup (this requires that the cluster
+    # is running reloader, https://github.com/stakater/reloader)
+    secret.reloader.stakater.com/reload: "ldap-tls"
+spec:
+  replicas: 1
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: ldapdata
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi
+  template:
+    spec:
+      serviceAccountName: ldap
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: ldap
+          image: ldap
+          command: ["sh", "/init/init.sh"]
+          envFrom:
+            - secretRef:
+                name: ldap-credentials
+          env:
+            # Local ldapi socket. Probes reference this with $(LDAPI_SOCKET), so
+            # the value must be URL-encoded as ldapi:// requires.
+            - name: LDAPI_SOCKET
+              value: "ldapi://%2Fdata%2Frun%2Fslapd-localhost.socket"
+            - name: FIPS_ENABLED
+              value: "1"
+          ports:
+            - containerPort: 3389
+              name: ldap
+            - containerPort: 3636
+              name: ldaps
+          # The startup probe holds off liveness and readiness until the server
+          # first answers over the local ldapi socket. The init script allows
+          # up to 60 seconds for this, so the probe allows the same.
+          startupProbe:
+            exec:
+              command:
+                - "ldapsearch"
+                - "-Y"
+                - "EXTERNAL"
+                - "-H"
+                - "$(LDAPI_SOCKET)"
+                - "-b"
+                - ""
+                - "-s"
+                - "base"
+            periodSeconds: 2
+            failureThreshold: 60
+          # Readiness checks the TCP listener that clients use, since the ldapi
+          # socket does not prove that the service is accepting network
+          # connections.
+          readinessProbe:
+            exec:
+              command:
+                - env
+                - LDAPTLS_REQCERT=never
+                - "ldapsearch"
+                - "-H"
+                - "ldaps://localhost:3636"
+                - "-x"
+                - "-b"
+                - ""
+                - "-s"
+                - "base"
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command:
+                - "ldapsearch"
+                - "-Y"
+                - "EXTERNAL"
+                - "-H"
+                - "$(LDAPI_SOCKET)"
+                - "-b"
+                - ""
+                - "-s"
+                - "base"
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "1Gi"
+              cpu: "500m"
+          volumeMounts:
+            - name: ldapdata
+              mountPath: /data
+            - name: ldap-tls
+              mountPath: /data/tls
+              readOnly: true
+            - name: init-script
+              mountPath: /init
+              readOnly: true
+            - name: init-data
+              mountPath: /ldif-init
+              readOnly: true
+      volumes:
+        - name: ldap-tls
+          secret:
+            secretName: ldap-tls
+            items:
+              - key: tls.crt
+                path: server.crt
+              - key: tls.key
+                path: server.key
+              - key: ca.crt
+                path: ca/ca.crt
+        - name: init-script
+          configMap:
+            name: ldap-init-script
+        - name: init-data
+          configMap:
+            name: ldap-init-data
