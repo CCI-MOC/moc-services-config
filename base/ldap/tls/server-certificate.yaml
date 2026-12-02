@@ -1,0 +1,22 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ldap-tls
+spec:
+  secretName: ldap-tls
+  commonName: ldap.ldap.svc.cluster.local
+  duration: 2160h
+  renewBefore: 360h
+  privateKey:
+    algorithm: RSA
+    size: 3072
+  issuerRef:
+    name: ldap-ca
+    kind: Issuer
+  dnsNames:
+    - ldap
+    - ldap.ldap
+    - ldap.ldap.svc
+    - ldap.ldap.svc.cluster.local
+  usages:
+    - server auth

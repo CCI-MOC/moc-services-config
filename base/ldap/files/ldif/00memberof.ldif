@@ -1,0 +1,16 @@
+# Enables the memberOf plugin so group membership is reflected back
+# onto user entries as memberOf.
+#
+# memberofentryscope must name a registered backend suffix (see
+# 00backend.ldif).
+
+dn: cn=MemberOf Plugin,cn=plugins,cn=config
+changetype: modify
+replace: nsslapd-pluginEnabled
+nsslapd-pluginEnabled: on
+-
+replace: memberofgroupattr
+memberofgroupattr: member
+-
+replace: memberofentryscope
+memberofentryscope: dc=massopen,dc=cloud

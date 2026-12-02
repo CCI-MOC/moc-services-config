@@ -1,0 +1,25 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: reloader
+commonAnnotations:
+  argocd.argoproj.io/sync-wave: "0"
+
+resources:
+  - namespace.yaml
+  - https://raw.githubusercontent.com/stakater/Reloader/v1.4.25/deployments/kubernetes/reloader.yaml
+
+patches:
+  - patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: reloader-reloader
+      spec:
+        template:
+          spec:
+            containers:
+              - name: reloader-reloader
+                # Reloader only tracks updates by default. This flag will also
+                # cause it to respond to delete/re-create events.
+                args:
+                  - "--reload-on-create=true"

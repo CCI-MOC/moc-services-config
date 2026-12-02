@@ -1,0 +1,19 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ldap-ca
+spec:
+  isCA: true
+  commonName: ldap internal CA
+  secretName: ldap-ca
+  duration: 87600h
+  privateKey:
+    algorithm: RSA
+    rotationPolicy: Never
+    size: 4096
+  issuerRef:
+    name: selfsigned
+    kind: ClusterIssuer
+  usages:
+    - cert sign
+    - crl sign
