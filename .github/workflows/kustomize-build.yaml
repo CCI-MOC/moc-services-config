@@ -1,0 +1,22 @@
+name: kustomize-build
+
+on:
+  pull_request:
+    paths:
+      - "overlays/**/*.yaml"
+      - "base/**/*.yaml"
+  push:
+    paths:
+      - "overlays/**/*.yaml"
+      - "base/**/*.yaml"
+
+jobs:
+  kustomize-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Kustomize
+        uses: syntaqx/setup-kustomize@v2
+      - name: Build overlays
+        run: |
+          ./scripts/kustomize-build-all.sh
