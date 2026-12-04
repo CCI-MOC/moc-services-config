@@ -23,6 +23,10 @@ spec:
       key: password
   http:
     tlsSecret: keycloak-certificate
+  truststores:
+    ldap-ca:
+      secret:
+        name: ldap-ca
   proxy:
     headers: xforwarded
   additionalOptions:

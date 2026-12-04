@@ -8,3 +8,4 @@ resources:
   - keycloak.yaml
   - keycloak-certificate.yaml
   - postgres-pguser-keycloak.yaml
+  - ldap-ca.yaml

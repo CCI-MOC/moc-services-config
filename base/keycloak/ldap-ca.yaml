@@ -1,0 +1,21 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: ldap-ca
+  namespace: keycloak
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: ldap
+  target:
+    name: ldap-ca
+    creationPolicy: Owner
+    deletionPolicy: Retain
+  # Pull only the CA certificate, not the whole ldap-ca secret: that secret
+  # also holds the CA's private key, which Keycloak has no need to see.
+  data:
+    - secretKey: ca.crt
+      remoteRef:
+        key: ldap-ca
+        property: ca.crt
