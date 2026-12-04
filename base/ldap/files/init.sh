@@ -80,6 +80,12 @@ trap 'kill -TERM "$pid" 2>/dev/null || true' TERM INT
 wait_healthy
 wait_setup_complete
 
+# On first boot, after writing container_marker, dscontainer still has to
+# import the TLS cert/key we supply and restarts the server internally to
+# pick it up, briefly dropping the ldapi socket. Wait for health again so we
+# don't race that restart.
+wait_healthy
+
 # FIPS mode is a property of the NSS security database, not a
 # cn=config attribute, so it can't be set via LDIF. When
 # FIPS_ENABLED=1 we enable it with modutil and restart the server so
