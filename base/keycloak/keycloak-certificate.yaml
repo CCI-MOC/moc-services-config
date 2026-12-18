@@ -15,3 +15,9 @@ spec:
     - keycloak-service
     - keycloak-service.keycloak.svc
     - keycloak-service.keycloak.svc.cluster.local
+
+  # Suggested by https://github.com/CCI-MOC/ops-private/issues/44, but
+  # this is in fact the default. Making it explicit here for
+  # clarity.
+  update:
+    strategy: RecreateOnImageChange
