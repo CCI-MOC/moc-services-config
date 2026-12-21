@@ -15,6 +15,9 @@ spec:
     vendor: postgres
     host: postgres-primary.postgres.svc
     port: 5432
+    # Our data lives in public. Without this, 26.8 used the "keycloak"
+    # schema and started on an empty database.
+    schema: public
     usernameSecret:
       name: postgres-pguser-keycloak
       key: user
